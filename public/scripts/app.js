@@ -232,11 +232,12 @@ function nextPlayableGameIndex(games) {
 }
 
 function renderMessage(game, answer) {
+  els.gameMessage.classList.toggle("shows-answer", game.status === "lost");
   if (game.status === "won") {
     const tries = game.guesses.length;
     els.gameMessage.innerHTML = `<span>Lovely — solved in <strong>${tries} ${tries === 1 ? "try" : "tries"}</strong></span>`;
   } else if (game.status === "lost") {
-    els.gameMessage.innerHTML = `<span>Today's word was <strong>${answer.toUpperCase()}</strong></span>`;
+    els.gameMessage.innerHTML = `<span>The word was <strong>${answer.toUpperCase()}</strong></span>`;
   } else {
     els.gameMessage.replaceChildren();
   }
@@ -319,8 +320,6 @@ async function submitGuess() {
   if (game.status === "won") {
     celebrate();
     toast(["Beautiful!", "Well played!", "That's the one!", "Lovely work!"][Math.floor(Math.random() * 4)]);
-  } else if (game.status === "lost") {
-    toast(`The word was ${answer.toUpperCase()}`);
   }
 }
 

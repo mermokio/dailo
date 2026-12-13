@@ -14,7 +14,7 @@ const CORE_ASSETS = [
   "./scripts/app.js?v=__APP_VERSION__",
   "./scripts/install-appearance.js?v=__APP_VERSION__",
   "./scripts/game.js",
-  "./scripts/replay.js",
+  "./scripts/replay.js?v=__APP_VERSION__",
   "./scripts/state.js",
   "./assets/words.js",
   "./assets/icon-home.png",

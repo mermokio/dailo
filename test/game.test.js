@@ -12,6 +12,7 @@ import {
   localDateKey,
   normalizeDraft,
   resultEmojiRows,
+  resolveReplayAnswer,
   scoreGuess
 } from "../public/scripts/game.js";
 import { loadSavedState, STORAGE_KEY } from "../public/scripts/state.js";
@@ -60,6 +61,22 @@ test("replay tokens hide plain guesses while preserving the colored board", () =
     results: ["21002"]
   });
   assert.equal(decodeReplayToken("not-a-valid-token"), null);
+});
+
+test("losing replays reveal their answer, including old links with matching scores", () => {
+  const words = ["apple", "baker", "cider"];
+  const date = "2026-11-15";
+  const answer = getDailyAnswers(date, words)[0];
+  const guesses = Array(6).fill("crane");
+  const replay = decodeReplayToken(encodeReplayToken(date, 0, guesses, answer));
+  assert.equal(replay.answer, answer);
+  assert.equal(resolveReplayAnswer(replay, []), answer);
+  delete replay.answer;
+  assert.equal(resolveReplayAnswer(replay, words), answer);
+  assert.equal(resolveReplayAnswer({ ...replay, answer: "zzzzz" }, words), null);
+  const won = decodeReplayToken(encodeReplayToken(date, 0, [...guesses.slice(1), answer], answer));
+  assert.equal(won.answer, undefined);
+  assert.equal(resolveReplayAnswer(won, words), null);
 });
 
 test("draft slots support arbitrary-order entry and legacy drafts", () => {

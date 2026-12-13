@@ -5,6 +5,7 @@
   const board = document.querySelector("#replay-board");
   const meta = document.querySelector("#replay-meta");
   const revealButton = document.querySelector("#reveal-button");
+  const answerLabel = document.querySelector("#replay-answer");
   const error = document.querySelector("#replay-error");
   const colors = { 0: "absent", 1: "present", 2: "correct" };
   const CLEAR_DURATION = 260;
@@ -21,7 +22,8 @@
       if (payload?.v !== 1 || !/^\d{4}-\d{2}-\d{2}$/.test(payload.d) || !Number.isInteger(payload.g) || payload.g < 0 || payload.g > 2) return null;
       if (!Array.isArray(payload.l) || !payload.l.length || payload.l.length > MAX_GUESSES || payload.l.some((word) => typeof word !== "string" || !/^[a-z]{5}$/.test(word))) return null;
       if (!Array.isArray(payload.r) || payload.r.length !== payload.l.length || payload.r.some((row) => typeof row !== "string" || !/^[012]{5}$/.test(row))) return null;
-      return { date: payload.d, gameIndex: payload.g, guesses: payload.l, results: payload.r };
+      const answer = typeof payload.a === "string" && /^[a-z]{5}$/.test(payload.a) ? payload.a : undefined;
+      return { date: payload.d, gameIndex: payload.g, guesses: payload.l, results: payload.r, answer };
     } catch {
       return null;
     }
@@ -71,6 +73,19 @@
       const reduceMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
       revealButton.disabled = true;
       revealButton.textContent = "Revealing…";
+      const lost = replay.results.length === MAX_GUESSES && !replay.results.includes("2".repeat(WORD_LENGTH));
+      const answer = lost ? import("./game.js").then(async ({ resolveReplayAnswer }) => {
+        const words = replay.answer ? [] : (await import("../assets/words.js")).answers;
+        return resolveReplayAnswer(replay, words);
+      }).catch(() => null) : null;
+      const finishReveal = () => {
+        revealButton.textContent = "Letters revealed";
+        answer?.then((word) => {
+          if (!word) return;
+          answerLabel.textContent = `The word was ${word.toUpperCase()}`;
+          revealButton.hidden = true;
+        });
+      };
       tiles.forEach((tile) => {
         tile.classList.remove("absent", "present", "correct", "is-flipping");
         tile.classList.add("is-waiting");
@@ -90,7 +105,7 @@
 
       if (reduceMotion) {
         tiles.forEach((tile) => revealTile(tile, Number(tile.dataset.row), Number(tile.dataset.column), false));
-        revealButton.textContent = "Letters revealed";
+        finishReveal();
         return;
       }
 
@@ -109,9 +124,7 @@
       }, CLEAR_DURATION);
 
       const finishAfter = CLEAR_DURATION + (replay.guesses.length - 1) * ROW_INTERVAL + (WORD_LENGTH - 1) * TILE_STAGGER + FLIP_DURATION;
-      setTimeout(() => {
-        revealButton.textContent = "Letters revealed";
-      }, finishAfter);
+      setTimeout(finishReveal, finishAfter);
     }, { once: true });
   } catch {
     root.dataset.replayError = "render";

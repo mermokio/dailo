@@ -93,7 +93,21 @@ export function encodeReplayToken(dateKey, gameIndex, guesses, answer) {
   }
   const results = normalizedGuesses.map((guess) => scoreGuess(guess, answer).map((status) => RESULT_CODES[status]).join(""));
   const payload = { v: 1, d: dateKey, g: gameIndex, l: normalizedGuesses, r: results };
+  if (isLostReplay(results)) payload.a = answer.toLowerCase();
   return btoa(JSON.stringify(payload)).replaceAll("+", "-").replaceAll("/", "_").replace(/=+$/, "");
+}
+
+export function isLostReplay(results) {
+  return results.length === MAX_GUESSES && !results.includes("2".repeat(WORD_LENGTH));
+}
+
+export function resolveReplayAnswer(replay, answerWords) {
+  if (!isLostReplay(replay.results)) return null;
+  const answer = replay.answer ?? getDailyAnswers(replay.date, answerWords)[replay.gameIndex];
+  const matches = replay.guesses.every((guess, index) =>
+    scoreGuess(guess, answer).map((status) => RESULT_CODES[status]).join("") === replay.results[index]
+  );
+  return matches ? answer : null;
 }
 
 export function decodeReplayToken(token) {
@@ -105,7 +119,9 @@ export function decodeReplayToken(token) {
     if (payload?.v !== 1 || !/^\d{4}-\d{2}-\d{2}$/.test(payload.d) || !Number.isInteger(payload.g) || payload.g < 0 || payload.g >= GAMES_PER_DAY) return null;
     if (!Array.isArray(payload.l) || !payload.l.length || payload.l.length > MAX_GUESSES || payload.l.some((guess) => typeof guess !== "string" || !/^[a-z]{5}$/.test(guess))) return null;
     if (!Array.isArray(payload.r) || payload.r.length !== payload.l.length || payload.r.some((row) => typeof row !== "string" || !/^[012]{5}$/.test(row))) return null;
-    return { date: payload.d, gameIndex: payload.g, guesses: payload.l, results: payload.r };
+    const replay = { date: payload.d, gameIndex: payload.g, guesses: payload.l, results: payload.r };
+    if (isLostReplay(payload.r) && typeof payload.a === "string" && /^[a-z]{5}$/.test(payload.a)) replay.answer = payload.a;
+    return replay;
   } catch {
     return null;
   }

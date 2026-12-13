@@ -25,6 +25,14 @@ h1 { margin: 0; font: 800 clamp(1.5rem,5vw,2.6rem)/1.06 "Playfair Display", Geor
 @keyframes tile-flip { 0% { opacity: .35; transform: rotateX(90deg) scale(.86); } 58% { transform: rotateX(-10deg) scale(1.04); } 100% { opacity: 1; transform: rotateX(0) scale(1); } }
 .reveal-button { display: block; width: min(100%,24rem); min-height: 3.2rem; margin: clamp(.8rem,3vh,1.4rem) auto 0; padding: .5rem 1rem; border: 2px solid #f4dda1; border-radius: 999px; background: linear-gradient(145deg,#75bd87,#278f79); box-shadow: 0 4px 9px rgba(38,94,75,.2), inset 0 1px rgba(255,255,255,.55); color: #fffdf4; text-shadow: 0 1px 3px rgba(21,77,66,.7); font: 800 1rem "DM Sans",sans-serif; cursor: pointer; }
 .reveal-button:disabled { opacity: .75; cursor: default; }
+.reveal-button[hidden] { display: none; }
+.replay-answer { margin: 0; }
+.replay-answer:not(:empty) {
+  margin-top: clamp(.4rem, 1.8dvh, .9rem);
+  color: var(--ink);
+  font-size: clamp(.9rem, 3.5vw, 1.1rem);
+  font-weight: 800;
+}
 .replay-error { padding: 1rem; border: 1px solid rgba(195,94,72,.4); border-radius: .8rem; color: #a44e3f; }
 .replay-version { flex: 0 0 auto; margin: 0; padding-top: .35rem; color: rgba(47,93,83,.62); font-size: .68rem; line-height: 1.2; text-align: center; }
 @media (min-width: 42rem) and (min-height: 620px) { :root { --tile-size: min(11vw,8vh,5.4rem); } }

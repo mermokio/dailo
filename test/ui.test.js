@@ -121,13 +121,13 @@ test("share image sends only a file and emoji share links to a reveal replay", a
   assert.doesNotMatch(replayHtml, /Tap below when you're ready to reveal the guessed letters/);
   assert.doesNotMatch(replayHtml, /replay-help/);
   assert.doesNotMatch(replayHtml, /Play Dailo/);
-  assert.match(replayHtml, /<script defer src="\.\/scripts\/replay\.js"><\/script>/);
+  assert.match(replayHtml, /<script defer src="\.\/scripts\/replay\.js\?v=__APP_VERSION__"><\/script>/);
   assert.match(replayScript, /search\.get\("r"\) \|\| fragment\.get\("r"\)/);
   assert.match(replayScript, /tile\.textContent = replay\.guesses\[row\]\[column\]\.toUpperCase\(\)/);
   assert.match(replayScript, /prefers-reduced-motion: reduce/);
   assert.doesNotMatch(replayScript, /^import\s/m);
   assert.match(serviceWorker, /"\.\/replay\.html"/);
-  assert.match(serviceWorker, /"\.\/scripts\/replay\.js"/);
+  assert.match(serviceWorker, /"\.\/scripts\/replay\.js\?v=__APP_VERSION__"/);
 });
 
 test("shared replay link paints colored guesses before reveal and reveals on tap", async () => {
@@ -155,7 +155,7 @@ test("shared replay link paints colored guesses before reveal and reveals on tap
       return this.children.flatMap((row) => row.children).filter((tile) => tile.dataset.row !== undefined);
     }
   }
-  const elements = Object.fromEntries(["replay-root", "replay-board", "replay-meta", "reveal-button", "replay-error"].map((id) => [id, new Element()]));
+  const elements = Object.fromEntries(["replay-root", "replay-board", "replay-meta", "replay-answer", "reveal-button", "replay-error"].map((id) => [id, new Element()]));
   const scheduled = [];
   let clock = 0;
   vm.runInNewContext(source, {
@@ -199,6 +199,7 @@ test("shared replay link paints colored guesses before reveal and reveals on tap
   assert.equal(tiles[10].textContent, "D");
   assert.equal(elements["reveal-button"].disabled, true);
   assert.equal(elements["reveal-button"].textContent, "Letters revealed");
+  assert.equal(elements["replay-answer"].textContent, "");
 });
 
 test("submit is hidden only when the selected game is finished", async () => {

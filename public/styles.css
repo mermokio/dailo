@@ -90,7 +90,9 @@ main { display: flex; height: auto; min-height: 0; flex: 1 1 auto; flex-directio
 .game-message strong { color: var(--green); }
 .share-result-button { min-width: min(100%, 18rem); height: clamp(2.5rem, 6vh, 3.4rem); flex: 0 0 auto; margin: .35rem auto .12rem; padding: .2rem 1.3rem; border: 0; border-radius: 999px; background: linear-gradient(180deg, #fffdf4, #f7e9bb); box-shadow: 0 3px 9px rgba(61,99,81,.17), inset 0 1px white; color: var(--ink-deep); font-weight: 800; cursor: pointer; animation: button-rise 400ms ease both; }
 .share-result-button svg { width: 1rem; margin: 0 .4rem -.18rem 0; fill: currentColor; }
-.game-card:has(.share-result-button:not([hidden])) .game-message { display: none; }
+.game-card:has(.share-result-button:not([hidden])) .game-message:not(.shows-answer) { display: none; }
+.game-message.shows-answer { display: grid; margin: .35rem auto 0; color: var(--ink); }
+.game-message.shows-answer strong { color: inherit; letter-spacing: .08em; }
 @keyframes button-rise { from { opacity: 0; transform: translateY(8px); } }
 
 .keyboard-wrap { width: min(100%, 57rem); flex: 0 0 auto; align-self: center; margin-top: .05rem; padding: .12rem 0 max(.45rem, min(env(safe-area-inset-bottom), 1rem)); }
