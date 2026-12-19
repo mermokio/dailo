@@ -36,7 +36,7 @@ const replacements = {
   assay: "jokey",
   axial: "junky",
   axion: "kazoo",
-  basal: "kicky",
+  basal: "fumes",
   caput: "kiddy",
   conic: "kiddo",
   datum: "boxed",

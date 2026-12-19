@@ -26,11 +26,11 @@ test("the curated answer pool starts after December 18 and keeps all guesses val
   assert.equal(new Set(curated).size, answers.length);
   assert.equal(curated.filter((word, index) => word !== answers[index]).length, 94);
   for (const word of ["bilge", "beget", "sooth"]) assert.equal(curated[answers.indexOf(word)], word);
-  for (const word of ["octet", "poesy", "wight"]) {
+  for (const word of ["octet", "poesy", "wight", "kicky"]) {
     assert.ok(!curated.includes(word));
     assert.ok(all.includes(word));
   }
-  for (const word of ["shoes", "baked", "glued"]) assert.ok(curated.includes(word));
+  for (const word of ["shoes", "baked", "glued", "fumes"]) assert.ok(curated.includes(word));
   assert.ok(curated.every((word) => all.includes(word)));
   assert.equal(all.length, 12972);
 });
