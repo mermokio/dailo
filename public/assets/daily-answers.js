@@ -293,8 +293,16 @@ const reviewedReplacements = {
 };
 
 const reviewedAnswers = curatedAnswers.map((word) => reviewedReplacements[word] ?? word);
+const etudeReplacementPool = curatedAnswers.map((word) => word === "etude" ? reviewedReplacements.etude : word);
 
 export function answerPoolForDate(dateKey) {
   if (dateKey >= SECOND_CURATED_DATE) return reviewedAnswers;
   return dateKey < FIRST_CURATED_DATE ? answers : curatedAnswers;
+}
+
+export function answerPoolForPlay(dateKey, firstGame) {
+  if (dateKey !== FIRST_CURATED_DATE) return answerPoolForDate(dateKey);
+  // Pin the answer before play so a reload never changes previously scored guesses.
+  firstGame.useEtudeReplacement ??= firstGame.guesses.length === 0;
+  return firstGame.useEtudeReplacement ? etudeReplacementPool : curatedAnswers;
 }

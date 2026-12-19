@@ -16,7 +16,7 @@ import {
   scoreGuess
 } from "../public/scripts/game.js";
 import { loadSavedState, STORAGE_KEY } from "../public/scripts/state.js";
-import { answerPoolForDate } from "../public/assets/daily-answers.js";
+import { answerPoolForDate, answerPoolForPlay } from "../public/assets/daily-answers.js";
 import { answers, all } from "../public/assets/words.js";
 
 test("the curated answer pool starts after December 18 and keeps all guesses valid", () => {
@@ -54,6 +54,23 @@ test("the second review changes 185 slots from December 20 and preserves the use
     assert.ok(all.includes(word));
   }
   assert.ok(reviewed.every((word) => all.includes(word)));
+});
+
+test("December 19 game 1 switches from ETUDE only for players without submitted guesses", () => {
+  const date = "2026-12-19";
+  const original = getDailyAnswers(date, answerPoolForDate(date));
+  const started = { ...emptyGameState(), guesses: ["crane"] };
+  assert.deepEqual(getDailyAnswers(date, answerPoolForPlay(date, started)), original);
+  for (const status of ["won", "lost"]) {
+    const finished = { ...started, status, useEtudeReplacement: undefined };
+    assert.deepEqual(getDailyAnswers(date, answerPoolForPlay(date, finished)), original);
+  }
+  const fresh = emptyGameState();
+  const revised = getDailyAnswers(date, answerPoolForPlay(date, fresh));
+  assert.deepEqual(revised, ["dived", ...original.slice(1)]);
+  fresh.guesses.push("crane");
+  const reloaded = JSON.parse(JSON.stringify(fresh));
+  assert.deepEqual(getDailyAnswers(date, answerPoolForPlay(date, reloaded)), revised);
 });
 
 test("localDateKey uses local calendar parts", () => {
