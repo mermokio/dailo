@@ -75,7 +75,7 @@
       revealButton.textContent = "Revealing…";
       const lost = replay.results.length === MAX_GUESSES && !replay.results.includes("2".repeat(WORD_LENGTH));
       const answer = lost ? import("./game.js").then(async ({ resolveReplayAnswer }) => {
-        const words = replay.answer ? [] : (await import("../assets/words.js")).answers;
+        const words = replay.answer ? [] : (await import("../assets/daily-answers.js")).answerPoolForDate(replay.date);
         return resolveReplayAnswer(replay, words);
       }).catch(() => null) : null;
       const finishReveal = () => {

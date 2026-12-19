@@ -1,4 +1,5 @@
-import { answers, all } from "../assets/words.js";
+import { all } from "../assets/words.js";
+import { answerPoolForDate } from "../assets/daily-answers.js";
 import {
   GAMES_PER_DAY,
   MAX_GUESSES,
@@ -19,7 +20,7 @@ import { loadSavedState, STORAGE_KEY } from "./state.js";
 const KEYBOARD_ROWS = ["qwertyuiop", "asdfghjkl", ["z", "x", "c", "v", "b", "n", "m", "backspace"]];
 const validWords = new Set(all);
 const today = localDateKey();
-const dailyAnswers = getDailyAnswers(today, answers);
+const dailyAnswers = getDailyAnswers(today, answerPoolForDate(today));
 const shareIcon = new Image();
 shareIcon.src = new URL("../assets/icon-home.png", import.meta.url).href;
 

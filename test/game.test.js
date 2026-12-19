@@ -16,6 +16,24 @@ import {
   scoreGuess
 } from "../public/scripts/game.js";
 import { loadSavedState, STORAGE_KEY } from "../public/scripts/state.js";
+import { answerPoolForDate } from "../public/assets/daily-answers.js";
+import { answers, all } from "../public/assets/words.js";
+
+test("the curated answer pool starts after December 18 and keeps all guesses valid", () => {
+  assert.equal(answerPoolForDate("2026-12-18"), answers);
+  const curated = answerPoolForDate("2026-12-19");
+  assert.equal(curated.length, answers.length);
+  assert.equal(new Set(curated).size, answers.length);
+  assert.equal(curated.filter((word, index) => word !== answers[index]).length, 94);
+  for (const word of ["bilge", "beget", "sooth"]) assert.equal(curated[answers.indexOf(word)], word);
+  for (const word of ["octet", "poesy", "wight"]) {
+    assert.ok(!curated.includes(word));
+    assert.ok(all.includes(word));
+  }
+  for (const word of ["shoes", "baked", "glued"]) assert.ok(curated.includes(word));
+  assert.ok(curated.every((word) => all.includes(word)));
+  assert.equal(all.length, 12972);
+});
 
 test("localDateKey uses local calendar parts", () => {
   assert.equal(localDateKey(new Date(2026, 10, 4, 23, 59)), "2026-11-04");

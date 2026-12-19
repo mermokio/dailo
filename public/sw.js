@@ -17,6 +17,7 @@ const CORE_ASSETS = [
   "./scripts/replay.js?v=__APP_VERSION__",
   "./scripts/state.js",
   "./assets/words.js",
+  "./assets/daily-answers.js",
   "./assets/icon-home.png",
   "./assets/dark/header-icon.webp",
   "./assets/install-icon-adaptive-180.png",
