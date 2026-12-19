@@ -35,6 +35,27 @@ test("the curated answer pool starts after December 18 and keeps all guesses val
   assert.equal(all.length, 12972);
 });
 
+test("the second review changes 185 slots from December 20 and preserves the user's keepers", () => {
+  const previous = answerPoolForDate("2026-12-19");
+  const reviewed = answerPoolForDate("2026-12-20");
+  assert.equal(getDailyAnswers("2026-12-19", previous)[0], "etude");
+  assert.equal(reviewed.length, previous.length);
+  assert.equal(new Set(reviewed).size, reviewed.length);
+  assert.equal(reviewed.filter((word, index) => word !== previous[index]).length, 185);
+  const keepers = ("tuber mammy smock poofy pilaf peony nippy sepia beget sooth laser scuba flute piano emoji " +
+    "pious vicar wench knave bezel ionic inlay epoch tibia tonal").split(" ");
+  for (const word of keepers) {
+    assert.ok(previous.includes(word), word);
+    assert.equal(reviewed[previous.indexOf(word)], word);
+  }
+  for (const word of ["bilge", "etude", "fugue", "pinot"]) {
+    assert.ok(previous.includes(word));
+    assert.ok(!reviewed.includes(word));
+    assert.ok(all.includes(word));
+  }
+  assert.ok(reviewed.every((word) => all.includes(word)));
+});
+
 test("localDateKey uses local calendar parts", () => {
   assert.equal(localDateKey(new Date(2026, 10, 4, 23, 59)), "2026-11-04");
 });
